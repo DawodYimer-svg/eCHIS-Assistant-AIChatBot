@@ -23,6 +23,6 @@ python-dotenv
 
 
 # https://api.telegram.org/bot<YOUR_TOKEN>/setWebhook?url=https://bot.yourdomain.com/telegram/<YOUR_TOKEN>
-# https://api.telegram.org/bot9024790952:AAF-HZtpdmWWHHJ-NxI9i_lLKodBIg2eZkw/setWebhook?url=https://echis.jucbmp.org/telegram/9024790952:AAF-HZtpdmWWHHJ-NxI9i_lLKodBIg2eZkw
+# https://api.telegram.org/bot902479xxxx2:AAF-HZtpdmWWHHJXxxxXxxxXxc/setWebhook?url=https://echis.jucbmp.org/telegram/90247xxc52:AAF-HZtxxxxcccccxxxx_kw
 
-# Bot Name: HeweCHISBot    Domain names:echis.jucbmp.org
+# Bot Name:   Domain names:cxxcccccxx

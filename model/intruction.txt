@@ -4,3 +4,40 @@ llama-2-7b-chat.ggmlv3.q4_0.bin
 
 ## From the following link:
 https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGML/tree/main
+
+
+## Update ---> TODO
+
+def download_hugging_face_embeddings():
+    return HuggingFaceEmbeddings(model_name="models/LaBSE")
+
+print(extracted_data[0].page_content[:500])
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=50,
+    separators=["\n\n", "\n", "።", "።", ". ", " ", ""],
+)
+
+
+# To Generate a SECRET KEY:
+# python -c "import secrets; print(secrets.token_hex(32))"
+# Open ai API KEY
+# https://platform.openai.com/api-keys
+
+#GROQ API KEY
+#https://console.groq.com/keys
+#PINECONE
+# https://app.pinecone.io/organizations/-P5RV-BvFlbsz1Z-xGC1/projects/7695a34e-600b-49fe-8d86-3cd719347e19/indexes
+
+#pwd: ndyrdhuecbainrzc
+
+
+# Start PYTHON app.py
+conda deactivate
+conda create -n eCHISBot311 python=3.11 -y
+conda activate eCHISBot311
+python -m pip install --upgrade pip
+pip install -r requirements.txt

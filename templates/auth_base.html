@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{% block title %}Account{% endblock %} - eCHIS Assistant</title>
+	<style>
+		* { box-sizing: border-box; }
+		body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(160deg, #1b1e2b, #2c3150); color: #e8eaf3; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+		.bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: rgba(27,30,43,.92); border-bottom: 1px solid rgba(255,255,255,.12); font-weight: 600; }
+		.bar img { height: 40px; width: 40px; object-fit: contain; border-radius: 8px; background: #fff; padding: 2px; }
+		main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+		.box { width: 100%; max-width: 400px; background: #262a3c; border-radius: 14px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+		h1 { margin: 0 0 18px; font-size: 1.4rem; }
+		label { display: block; margin: 12px 0 4px; font-size: .9rem; color: #c9cde0; }
+		input[type=text], input[type=email], input[type=password] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #454b6b; background: #1b1e2b; color: #fff; font-size: 1rem; }
+		input:focus { outline: 2px solid #4b57d1; border-color: transparent; }
+		.btn { display: block; width: 100%; margin-top: 18px; padding: 11px; border: 0; border-radius: 8px; background: #4b57d1; color: #fff; font-size: 1rem; cursor: pointer; text-align: center; text-decoration: none; }
+		.btn:hover { background: #5a66e0; }
+		.btn.google { background: #fff; color: #222; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+		.btn.google:hover { background: #eef0f6; }
+		.or { text-align: center; color: #8b90ad; margin: 16px 0 0; font-size: .85rem; }
+		.row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; font-size: .9rem; }
+		a { color: #8fa0ff; }
+		.flash { padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: .92rem; }
+		.flash.success { background: rgba(60,180,120,.18); border: 1px solid rgba(60,180,120,.5); }
+		.flash.danger { background: rgba(230,80,80,.18); border: 1px solid rgba(230,80,80,.5); }
+		.foot { margin-top: 18px; text-align: center; font-size: .92rem; }
+		footer { padding: 10px; text-align: center; font-size: .85rem; color: #c9cde0; background: rgba(27,30,43,.92); border-top: 1px solid rgba(255,255,255,.12); }
+	</style>
+</head>
+<body>
+	<header class="bar">
+		<img src="{{ url_for('static', filename='images/logo.png') }}"
+			onerror="this.onerror=null;this.src='/static/images/supervisory-app.webp';" alt="eCHIS logo">
+		<span>eCHIS Assistant Chatbot for HEWs</span>
+	</header>
+	<main>
+		<div class="box">
+			{% with msgs = get_flashed_messages(with_categories=true) %}
+				{% for cat, msg in msgs %}<div class="flash {{ 'danger' if cat == 'danger' else 'success' }}">{{ msg }}</div>{% endfor %}
+			{% endwith %}
+			{% block content %}{% endblock %}
+		</div>
+	</main>
+	<footer>&copy; JU-CBMP, 2026</footer>
+</body>
+</html>

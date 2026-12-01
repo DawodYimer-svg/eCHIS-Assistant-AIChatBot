@@ -219,4 +219,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 models/
-Data/knowledge_base.pdf
+Data/know_base-1.pdf
+Data/know_base-2.pdf
+Data/know_base-3.pdf
+Notebooks/trials_template.ipynb

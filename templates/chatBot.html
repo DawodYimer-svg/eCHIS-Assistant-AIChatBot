@@ -1,82 +1,357 @@
-<link href="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
-<script src="//maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
-<script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-
 <!DOCTYPE html>
-<html>
-	<head>
-		<title>Chatbot</title>
-		<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
-		<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
-		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
-		<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css')}}"/>
-	</head>
-	
-	
-	<body>
-		<div class="container-fluid h-100">
-			<div class="row justify-content-center h-100">		
-				<div class="col-md-8 col-xl-6 chat">
-					<div class="card">
-						<div class="card-header msg_head">
-							<div class="d-flex bd-highlight">
-								<div class="img_cont">
-									<!-- <img src="https://i.ibb.co/fSNP7Rz/icons8-chatgpt-512.png" class="rounded-circle user_img"> -->
-									<!-- <img src="https://www.prdistribution.com/spirit/uploads/pressreleases/2019/newsreleases/d83341deb75c4c4f6b113f27b1e42cd8-chatbot-florence-already-helps-thousands-of-patients-to-remember-their-medication.png" class="rounded-circle user_img"> -->
-									<img src="{{ url_for('static', filename='images/supervisory-app.webp') }}" class="rounded-circle user_img">
-									<span class="online_icon"></span>
-								</div>
-								<div class="user_info">
-									<span>eCHIS Assistant Chatbot</span>
-									<p>Ask me anything related to eCHIS!</p>
-								</div>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="csrf-token" content="{{ csrf_token() }}">
+	<title>eCHIS Assistant</title>
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous">
+	<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600&display=swap" rel="stylesheet">
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+	<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}"/>
+	<style>
+		body { font-family: "Noto Sans Ethiopic", -apple-system, "Segoe UI", Roboto, sans-serif; }
+	</style>
+</head>
+
+<body>
+	<div id="overlay"></div>
+
+	<!-- Side menu -->
+	<aside id="sidebar" aria-label="Menu">
+		<div class="sb_top">
+			<button class="sb_new" id="newChat"><i class="fas fa-plus mr-2"></i><span data-i18n="new">New chat</span></button>
+			<button class="sb_close" id="closeMenu" aria-label="Close menu"><i class="fas fa-times"></i></button>
+		</div>
+		<div class="sb_tabs">
+			<button class="sb_tab active" data-tab="chats" data-i18n="chats">Chats</button>
+			<button class="sb_tab" data-tab="tasks" data-i18n="tasks">Tasks</button>
+		</div>
+		<div class="sb_list" id="sbList"></div>
+
+		<div class="sb_user">
+			<div id="userMenu">
+				<div class="lbl" data-i18n="language">Language</div>
+				<div class="langs">
+					<button data-lang="en">English</button>
+					<button data-lang="am">አማርኛ</button>
+					<button data-lang="om">Afaan Oromoo</button>
+				</div>
+				<hr>
+				<button id="clearAll"><i class="fas fa-trash-alt mr-2"></i><span data-i18n="clearAll">Clear all chats</span></button>
+				<button><i class="fas fa-cog mr-2"></i><span data-i18n="settings">Settings</span></button>
+				<button><i class="fas fa-question-circle mr-2"></i><span data-i18n="help">Help</span></button>
+				<button type="button" data-href="{{ url_for('auth.logout') }}" 
+				onclick="window.location.href=this.dataset.href"><i class="fas fa-sign-out-alt mr-2">
+				</i><span data-i18n="signout">Sign out</span></button>
+			</div>
+			<button class="sb_user_btn" id="userBtn" aria-haspopup="true">
+				<span class="user_ico"><i class="fas fa-user"></i></span>
+				<span class="nm">{{ current_user.name }}</span>
+				<i class="fas fa-ellipsis-h"></i>
+			</button>
+		</div>
+	</aside>
+
+	<!-- Top bar: burger, logo and title (outside the chat card) -->
+	<header class="top_bar">
+		<button class="menu_btn_out" id="openMenu" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+		<img class="logo" src="{{ url_for('static', filename='images/logo.png') }}"
+			data-fallback="{{ url_for('static', filename='images/icon.jpg') }}"
+			onerror="this.onerror=null;this.src=this.dataset.fallback;" alt="eCHIS logo">
+		<div class="page_title" data-i18n="pageTitle">eCHIS Assistant Chatbot for HEWs</div>
+	</header>
+
+	<!-- Chat -->
+	<div class="container-fluid h-100">
+		<div class="row justify-content-center h-100">
+			<div class="col-md-8 col-xl-6 chat">
+				<div class="card">
+					<div class="card-header msg_head">
+						<div class="d-flex bd-highlight">
+							<div class="img_cont">
+								<img src="{{ url_for('static', filename='images/supervisory-app.webp') }}" class="rounded-circle user_img" alt="">
+								<span class="online_icon"></span>
 							</div>
+							<div class="user_info">
+								<span data-i18n="title">eCHIS Assistant Chatbot</span>
+								<p data-i18n="subtitle">Ask me anything related to eCHIS!</p>
+							</div>
+							<select id="langSelect" class="lang_select" aria-label="Language">
+								<option value="en">English</option>
+								<option value="am">አማርኛ</option>
+								<option value="om">Afaan Oromoo</option>
+							</select>
 						</div>
-						<div id="messageFormeight" class="card-body msg_card_body">
-							
-							
-						</div>
-						<div class="card-footer">
-							<form id="messageArea" class="input-group">
-                                <input type="text" id="text" name="msg" placeholder="Type your message..." autocomplete="off" class="form-control type_msg" required/>
-								<div class="input-group-append">
-									<button type="submit" id="send" class="input-group-text send_btn"><i class="fas fa-location-arrow"></i></button>
-								</div>
-							</form>
-						</div>
+					</div>
+
+					<div id="messageFormeight" class="card-body msg_card_body">
+						<div class="welcome_note" id="welcome" data-i18n="welcome"></div>
+					</div>
+
+					<div class="card-footer">
+						<form id="messageArea" class="input-group">
+							<input type="text" id="text" name="msg" data-i18n-ph="placeholder" autocomplete="off" class="form-control type_msg" required/>
+							<div class="input-group-append">
+								<button type="submit" id="send" class="input-group-text send_btn" aria-label="Send"><i class="fas fa-location-arrow"></i></button>
+							</div>
+						</form>
 					</div>
 				</div>
 			</div>
 		</div>
-		
-		<script>
-			$(document).ready(function() {
-				$("#messageArea").on("submit", function(event) {
-					const date = new Date();
-					const hour = date.getHours();
-					const minute = date.getMinutes();
-					const str_time = hour+":"+minute;
-					var rawText = $("#text").val();
+	</div>
 
-					var userHtml = '<div class="d-flex justify-content-end mb-4"><div class="msg_cotainer_send">' + rawText + '<span class="msg_time_send">'+ str_time + '</span></div><div class="img_cont_msg"><img src="https://i.ibb.co/d5b84Xw/Untitled-design.png" class="rounded-circle user_img_msg"></div></div>';
-					
-					$("#text").val("");
-					$("#messageFormeight").append(userHtml);
+	<footer class="page_footer">&copy; JU-CBMP, 2026</footer>
 
-					$.ajax({
-						data: {
-							msg: rawText,	
-						},
-						type: "POST",
-						url: "/get",
-					}).done(function(data) {
-						var botHtml = '<div class="d-flex justify-content-start mb-4"><div class="img_cont_msg"><img src="https://www.prdistribution.com/spirit/uploads/pressreleases/2019/newsreleases/d83341deb75c4c4f6b113f27b1e42cd8-chatbot-florence-already-helps-thousands-of-patients-to-remember-their-medication.png" class="rounded-circle user_img_msg"></div><div class="msg_cotainer">' + data + '<span class="msg_time">' + str_time + '</span></div></div>';
-						$("#messageFormeight").append($.parseHTML(botHtml));
-					});
-					event.preventDefault();
+	<script>
+	$(function () {
+		var BOT_IMG = "{{ url_for('static', filename='images/supervisory-app.webp') }}";
+		var CHATS_KEY = "echis_chats_{{ current_user.id }}";
+		$.ajaxSetup({ headers: { "X-CSRFToken": $("meta[name=csrf-token]").attr("content") } });
+
+		/* ---------- Interface text ---------- */
+		var I18N = {
+			en: {
+				pageTitle: "eCHIS Assistant Chatbot for HEWs",
+				title: "eCHIS Assistant Chatbot", subtitle: "Ask me anything related to eCHIS!",
+				placeholder: "Type your message...", "new": "New chat", chats: "Chats", tasks: "Tasks",
+				noChats: "No chats yet", user: "Guest", settings: "Settings", help: "Help",
+				signout: "Sign out", clearAll: "Clear all chats", language: "Language",
+				welcome: "Hello! I'm the eCHIS Assistant. How can I help you today?",
+				error: "Sorry, I can't answer right now. Please try again in a moment.",
+				newTitle: "New chat", confirmClear: "Delete all chats?",
+				tasksList: ["What is e-CHIS?", "What can you help me with?", "How do I get started?"],
+				searching: "Searching eCHIS documents", reading: "Reading relevant information", writing: "Writing the answer"
+			
+			},
+			am: {
+				pageTitle: "eCHIS ረዳት ቻትቦት ለጤና ኤክስቴንሽን ሠራተኞች (HEWs)",
+				title: "eCHIS ረዳት ቻትቦት", subtitle: "ስለ eCHIS ማንኛውንም ነገር ይጠይቁኝ!",
+				placeholder: "መልእክትዎን ይጻፉ...", "new": "አዲስ ውይይት", chats: "ውይይቶች", tasks: "ተግባራት",
+				noChats: "እስካሁን ምንም ውይይት የለም", user: "እንግዳ", settings: "ቅንብሮች", help: "እገዛ",
+				signout: "ውጣ", clearAll: "ሁሉንም ውይይቶች ሰርዝ", language: "ቋንቋ",
+				welcome: "ሰላም! እኔ የeCHIS ረዳት ነኝ። ዛሬ እንዴት ልርዳዎት?",
+				error: "ይቅርታ፣ አሁን መልስ መስጠት አልቻልኩም። እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።",
+				newTitle: "አዲስ ውይይት", confirmClear: "ሁሉም ውይይቶች ይሰረዙ?",
+				tasksList: ["eCHIS ምንድን ነው?", "በምን ልርዳዎት እችላለሁ?", "እንዴት መጀመር እችላለሁ?"],
+				searching: "ተዛማጅ መረጃ በመፈለግ ላይ", reading: "መረጃውን በማንበብ ላይ", writing: "መልሱን በመጻፍ ላይ"
+			},
+			om: {
+				pageTitle: "Chaatibootii Gargaaraa eCHIS Hojjettoota Ekisteenshinii Fayyaatiif (HEWs)",
+				title: "Chaatibootii Gargaaraa eCHIS", subtitle: "Waa'ee eCHIS wanta barbaaddan na gaafadhaa!",
+				placeholder: "Ergaa keessan barreessaa...", "new": "Haasaa haaraa", chats: "Haasaawwan", tasks: "Hojiiwwan",
+				noChats: "Haasaan ammaaf hin jiru", user: "Keessummaa", settings: "Qindaa'ina", help: "Gargaarsa",
+				signout: "Ba'i", clearAll: "Haasaawwan hunda haqi", language: "Afaan",
+				welcome: "Akkam! Ani gargaaraa eCHIS dha. Har'a akkamitti isin gargaaru?",
+				error: "Dhiifama, amma deebii kennuu hin dandeenye. Maaloo yeroo muraasa booda irra deebi'aa yaalaa.",
+				newTitle: "Haasaa haaraa", confirmClear: "Haasaawwan hunda haquu?",
+				tasksList: ["eCHIS maali?", "Maaliin isin gargaaruu danda'a?", "Akkamitti jalqabuu danda'a?"],
+				searching: "Odeeffannoo barbaachisaa barbaadaa jira", reading: "Odeeffannoo dubbisaa jira", writing: "Deebii barreessaa jira"
+
+			}
+		};
+
+		/* ---------- State (saved in this browser) ---------- */
+		function load(key, fallback) {
+			try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+			catch (e) { return fallback; }
+		}
+		function save(key, val) {
+			try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+		}
+
+		var lang = load("echis_lang", "en");
+		if (!I18N[lang]) lang = "en";
+		var chats = load(CHATS_KEY, []);
+		var currentId = null;
+		var tab = "chats";
+
+		function t(key) { return I18N[lang][key]; }
+		function pad(n) { return n < 10 ? "0" + n : n; }
+		function nowStr() { var d = new Date(); return d.getHours() + ":" + pad(d.getMinutes()); }
+		function getChat(id) { return chats.filter(function (c) { return c.id === id; })[0]; }
+
+		/* ---------- Language ---------- */
+		function applyLang() {
+			document.documentElement.lang = lang;
+			document.title = t("pageTitle");
+			$("[data-i18n]").each(function () { $(this).text(t($(this).data("i18n"))); });
+			$("[data-i18n-ph]").each(function () { $(this).attr("placeholder", t($(this).data("i18n-ph"))); });
+			$("#langSelect").val(lang);
+			$("#userMenu .langs button").each(function () {
+				$(this).toggleClass("active", $(this).data("lang") === lang);
+			});
+			renderList();
+		}
+		function setLang(l) {
+			if (!I18N[l]) return;
+			lang = l;
+			save("echis_lang", lang);
+			applyLang();
+		}
+
+		/* ---------- Side menu ---------- */
+		function openMenu() { $("#sidebar, #overlay").addClass("open"); }
+		function closeMenu() { $("#sidebar, #overlay").removeClass("open"); $("#userMenu").removeClass("open"); }
+		$("#openMenu").on("click", openMenu);
+		$("#closeMenu, #overlay").on("click", closeMenu);
+		$(document).on("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+		$("#userBtn").on("click", function (e) { e.stopPropagation(); $("#userMenu").toggleClass("open"); });
+		$("#sidebar").on("click", function (e) {
+			if (!$(e.target).closest("#userMenu, #userBtn").length) $("#userMenu").removeClass("open");
+		});
+		$("#userMenu .langs button").on("click", function () { setLang($(this).data("lang")); });
+		$("#langSelect").on("change", function () { setLang(this.value); });
+		$(".sb_tab").on("click", function () {
+			tab = $(this).data("tab");
+			$(".sb_tab").removeClass("active");
+			$(this).addClass("active");
+			renderList();
+		});
+		$("#newChat").on("click", function () { newChat(); closeMenu(); });
+		$("#clearAll").on("click", function () {
+			if (!confirm(t("confirmClear"))) return;
+			chats = []; save(CHATS_KEY, chats);
+			newChat(); closeMenu();
+		});
+
+		function renderList() {
+			var $l = $("#sbList").empty();
+			if (tab === "tasks") {
+				t("tasksList").forEach(function (q) {
+					$("<div class='sb_item'>")
+						.append("<i class='fas fa-bolt'></i>")
+						.append($("<span class='ttl'>").text(q))
+						.on("click", function () { closeMenu(); send(q); })
+						.appendTo($l);
+				});
+				return;
+			}
+			if (!chats.length) { $("<div class='sb_empty'>").text(t("noChats")).appendTo($l); return; }
+			chats.slice().reverse().forEach(function (c) {
+				var $i = $("<div class='sb_item'>").toggleClass("active", c.id === currentId)
+					.append("<i class='far fa-comment'></i>")
+					.append($("<span class='ttl'>").text(c.title))
+					.append($("<button class='del' aria-label='Delete'><i class='fas fa-trash-alt'></i></button>"))
+					.appendTo($l);
+				$i.on("click", function () { openChat(c.id); closeMenu(); });
+				$i.find(".del").on("click", function (e) {
+					e.stopPropagation();
+					chats = chats.filter(function (x) { return x.id !== c.id; });
+					save(CHATS_KEY, chats);
+					if (c.id === currentId) newChat(); else renderList();
 				});
 			});
-		</script>
-        
-    </body>
+		}
+
+		/* ---------- Chat ---------- */
+		function bubble(role, text, time) {
+			var user = role === "u";
+			var $b = $("<div>").addClass(user ? "msg_cotainer_send" : "msg_cotainer")
+				.css("white-space", "pre-wrap").text(text);
+			$("<span>").addClass(user ? "msg_time_send" : "msg_time").text(time).appendTo($b);
+			var $row = $("<div>").addClass("d-flex mb-4 " + (user ? "justify-content-end" : "justify-content-start"));
+			var $av = $("<div class='img_cont_msg'>");
+			if (user) $av.append("<span class='user_ico'><i class='fas fa-user'></i></span>");
+			else $av.append($("<img class='rounded-circle user_img_msg' alt=''>").attr("src", BOT_IMG));
+			return user ? $row.append($b, $av) : $row.append($av, $b);
+		}
+		function scrollDown() { 
+			var el = $("#messageFormeight")[0]; 
+			el.scrollTop = el.scrollHeight; 
+		}
+        //  Bubble animation for waiting response
+		var waitTimer = null;
+
+function waitBubble() {
+	var steps = ["searching", "reading", "writing"];
+	var i = 0;
+	var $text = $("<span>").text(t(steps[0]));
+	var $bub = $("<div class='wait_bubble'>").append(
+		"<i class='fas fa-search'></i>",
+		$text,
+		"<span class='wait_dots'><span></span><span></span><span></span></span>"
+	);
+	var $av = $("<div class='img_cont_msg'>").append(
+		$("<img class='rounded-circle user_img_msg' alt=''>").attr("src", BOT_IMG)
+	);
+	var $row = $("<div class='d-flex mb-4 justify-content-start'>").append($av, $bub);
+
+	clearInterval(waitTimer);
+	waitTimer = setInterval(function () {
+		i = Math.min(i + 1, steps.length - 1);
+		$text.text(t(steps[i]));
+	}, 2000);
+	return $row;
+}
+
+function stopWait($wait) {
+	clearInterval(waitTimer);
+	if ($wait) $wait.remove();
+}
+//   end of bubble animation for waiting response
+
+		function newChat() {
+			currentId = null;
+			$("#messageFormeight").empty().append($("<div class='welcome_note' id='welcome'>").text(t("welcome")));
+			renderList();
+		}
+		function openChat(id) {
+			var c = getChat(id); if (!c) return;
+			currentId = id;
+			var $box = $("#messageFormeight").empty();
+			c.messages.forEach(function (m) { $box.append(bubble(m.r, m.t, m.time)); });
+			scrollDown(); renderList();
+		}
+		function remember(role, text, time) {
+			var c = currentId && getChat(currentId);
+			if (!c) {
+				c = { id: "c" + Date.now(), title: text.slice(0, 40), messages: [] };
+				chats.push(c); currentId = c.id;
+			}
+			c.messages.push({ r: role, t: text, time: time });
+			save(CHATS_KEY, chats);
+			renderList();
+		}
+
+		function send(text) {
+			text = $.trim(text);
+			if (!text) return;
+			var time = nowStr();
+			$("#welcome").remove();
+			$("#messageFormeight").append(bubble("u", text, time));
+			remember("u", text, time);
+			var $wait = waitBubble().appendTo("#messageFormeight");
+			scrollDown();
+
+			$.ajax({ type: "POST", url: "/get", data: { msg: text, lang: lang } })
+				.done(function (data) {
+					stopWait($wait);
+					var rt = nowStr();
+					$("#messageFormeight").append(bubble("b", data, rt));
+					remember("b", String(data), rt);
+				})
+				.fail(function (xhr) {
+					if (xhr.status === 401) { window.location.href = "/login"; return; }
+					stopWait($wait);
+					$("#messageFormeight").append(bubble("b", t("error"), nowStr()));
+				})
+				.always(scrollDown);
+		}
+
+		$("#messageArea").on("submit", function (event) {
+			event.preventDefault();
+			var v = $("#text").val();
+			$("#text").val("");
+			send(v);
+		});
+
+		/* ---------- Start ---------- */
+		applyLang();
+		newChat();
+	});
+	</script>
+</body>
 </html>

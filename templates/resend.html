@@ -1,0 +1,12 @@
+{% extends "auth_base.html" %}
+{% block title %}Resend verification{% endblock %}
+{% block content %}
+<h1>Resend verification link</h1>
+<form method="post">
+	<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+	<label for="email">Email you registered with</label>
+	<input type="email" id="email" name="email" autocomplete="email" required>
+	<button class="btn" type="submit">Send new link</button>
+</form>
+<p class="foot"><a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+{% endblock %}

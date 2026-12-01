@@ -1,8 +1,28 @@
-ctransformers==0.2.5
-sentence-transformers>=3.0
-pinecone-client==2.2.4
-langchain==0.0.225
+pinecone
+langchain-core
+langchain-classic
+langchain-community
+langchain-pinecone
+langchain-groq
+fastembed
+# ctransformers==0.2.5
+# sentence-transformers>=3.0
+# pinecone-client==2.2.4
+# langchain==0.0.225
+openai
+huggingface_hub
 flask
+requests
 pypdf
 python-dotenv
 -e .
+
+# Remove python-telegram-bot, torch, transformers and sentence-transformers.
+# Upload telegram_webhook.py and don’t upload telegram_bot.py.
+# The users.db file is created automatically in the app folder, so make sure the folder is writable (it is by default).
+
+
+# https://api.telegram.org/bot<YOUR_TOKEN>/setWebhook?url=https://bot.yourdomain.com/telegram/<YOUR_TOKEN>
+# https://api.telegram.org/bot9024790952:AAF-HZtpdmWWHHJ-NxI9i_lLKodBIg2eZkw/setWebhook?url=https://echis.jucbmp.org/telegram/9024790952:AAF-HZtpdmWWHHJ-NxI9i_lLKodBIg2eZkw
+
+# Bot Name: HeweCHISBot    Domain names:echis.jucbmp.org

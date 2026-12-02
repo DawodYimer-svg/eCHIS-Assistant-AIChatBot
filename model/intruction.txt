@@ -32,9 +32,6 @@ splitter = RecursiveCharacterTextSplitter(
 #PINECONE
 # https://app.pinecone.io/organizations/-P5RV-BvFlbsz1Z-xGC1/projects/7695a34e-600b-49fe-8d86-3cd719347e19/indexes
 
-#pwd: ndyrdhuecbainrzc
-
-
 # Start PYTHON app.py
 conda deactivate
 conda create -n eCHISBot311 python=3.11 -y
